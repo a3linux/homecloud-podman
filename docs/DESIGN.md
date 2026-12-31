@@ -192,13 +192,14 @@ HomeCloud by PodMan
       - wiki
   - This pod is always running
 
-- Meeting pod
+- Meeting service pod
   - service:meeting
     - app:jitsi
       - functions
         - data
     - subdomain
       - meeting
+  - This pod is on-demand
 
 - Make the stack easy to add new pod(s) with mini steps
 - Keep simple scripts to do initial deployment including credential initial and management, update deployment and backup / recovery deployment
