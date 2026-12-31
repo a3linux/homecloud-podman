@@ -17,8 +17,8 @@ For subagents and team, please go to _agents_ folder for more details.
 - **User Context**: Operations should be performed as a normal OS user; root usage requires explicit approval.
 - **Infrastructure Components**:
   - **Load Balancer Pod**: Caddy (with ZeroSSL auto-renew) using systemd socket activation for ports 80/443.
-  - **Always Running Pods**: RDS (PostgreSQL, MariaDB, Adminer), Redis, EK (ElasticSearch, Kibana), Cloud (Nextcloud stack), Auth (Authentik), Vault (Vaultwarden), Wiki (WikiJS), Monitoring (Grafana, Prometheus, etc.).
-  - **On-Demand Pods**: Music (Navidrone), Video (Jellyfin), Books (Kavita), Photo Gallery (Photoprism).
+  - **Always Running Pods**: RDS (PostgreSQL, MariaDB), Admin (Adminer, Kibana), Redis (Redis), ES (ElasticSearch), Cloud (Nextcloud stack), Auth (Authentik), Vault (Vaultwarden), Wiki (WikiJS), Monitoring (Grafana, Prometheus, Loki).
+  - **On-Demand Pods**: Music (Navidrone), Video (Jellyfin), Books (Kavita), Photo Gallery (Photoprism), Meeting(jitsi)
 - **Storage Paths**:
   - Source of Truth Quadlet files and configurations (managed by Podman generator), as rootless, keep them in  ~/.config/containers/systemd/ and system default path
   - The containers runtime/state files ~/.local/share/containers/storage as rootless
