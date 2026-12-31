@@ -6,6 +6,7 @@ HomeCloud by PodMan
 - Fedora Server as base platform
 - Use OS normal user only except get approval for special case. e.g. normal Linux user hcuser
 - Podman rootless, daemonless and Quadlets with systemd-native management; Keep as much as inside quadlets files and podman native files, configurations keep in template to support deployment instance(s)
+
 - PodMan Networks
   - net-lb public face
   - net-health for Health
@@ -20,6 +21,7 @@ HomeCloud by PodMan
   - net-media for music(Navidrone), video(Jellyfin), gallery(Photoprism), books(Kavita)
   - net-wiki For wikijs
   - net-meeting For Jitsi
+
 - Load balancer Pod with Caddy, load balancer with ZeroSSL certificate auto renew and use systemd socket activation feature to provide the listen on 80/443. 
   - service:lb
     - app:caddy
@@ -31,6 +33,7 @@ HomeCloud by PodMan
   - subdomain
     - www
   - This pod is always running and host a static site
+
 - Health health/uptime/whoami by traefik/whoami
   - service: health
     - app:whoami
@@ -39,6 +42,7 @@ HomeCloud by PodMan
     - health
   - health container serve as the /health endpoint and health.domain.com
   - this pod always running
+
 - RDS Pod with PostgreSQL, MariaDB, Adminer(database UI admin)
   - service:rds
     - app:postgresql
@@ -50,6 +54,7 @@ HomeCloud by PodMan
     - subdomain
       - psql
       - mysql
+
 - Admin
   - service:admin
     - app:adminer
@@ -63,59 +68,138 @@ HomeCloud by PodMan
       - kibana
   - This pod can be accessed from local network only.
   - This pod is always running.
+
 - Redis Pod with Redis as cache service
-    - redis
-    - Subdomain: redis
-  This pod is always running.
+  - service:redis
+    - app:redis
+      - functions
+        - redis
+    - subdomain
+      - redis
+  - This pod is always running
+  - This pod can ONLY accessed by local network and other pods
+
 - EK Pod for ElasticSearch and Kibana
-    - elasticsearch
-    - Subdomain: es
-  This pod is always running.
+  - service:ek
+    - app:elasticsearch
+      - functions
+        - data
+    - subdomain
+      - es
+  - This pod is always running
+
 - Cloud Pod for Nextcloud stack, reference to _https://github.com/nextcloud/all-in-one_(Nextcloud AIO is just a document reference for Cloud implementation)
-    - nextcloud
-    - nextcloud-cron
-    - imaginary
-    - whiteboard
-    - talk
-    - talk-record
-    - Subdomain: cloud, talk, wb
-  This pod is always running.
-- Office
-  Office DocumentServer from Euro-Office
-    - euro-office
-    - Subdomain: office
-  This pod is always running.
+  - service:cloud
+    - app:nextcloud
+      - functions
+        - data
+    - app:nextcloud-cron
+      - functions
+    - app:imaginary
+      - functions
+    - subdomain
+      - cloud
+  - service:whiteboard
+    - app:whiteboard
+      - functions
+    - subdomain
+      - wb
+  - service:talk
+    - app:talk
+      - functions
+    - app:talk-record
+      - functions
+    - subdomain
+      - talk
+  - This pod is always running
+
+- Office DocumentServer from Euro-Office
+  - service:office
+    - app:euro-office
+      - functions
+        - data
+    - subdomain
+      - office
+  - This pod is always running
+
 - Monitoring Pod for Prometheus, Grafana, Loki
-    - Loki
-    - Grafana
-    - Prometheus
-    - Subdomain: prometheus, grafana, loki
-  This pod is always running.
-  For logging collection using Grafana Alloy(Log collection), cAdvisor(container metrics) and Node Exporter(Host/Node metrics)
+  - service:monitoring
+    - app:loki
+      - functions
+        - data
+    - app:grafana
+      - functions
+        - data
+    - app:prometheus
+      - functions
+        - data
+    - subdomain 
+      - loki
+      - grafana
+      - prometheus
+  - This pod is always running
+  - For logging collection using Grafana Alloy(Log collection), cAdvisor(container metrics) and Node Exporter(Host/Node metrics)
+
 - Media pod
-    - navidrone
-    - jellyfin
-    - kavita
-    - photoprism
-    - Subdomain: music, video, gallery, books
-  This pod is on-demand.
+  - service:media
+    - app:navidrone
+      - functions
+        - data
+    - app:jellyfin
+      - functions
+        - data
+    - app:kavita
+      - functions
+        - data
+    - app:photoprism
+      - functions
+        - data
+    - subdomain 
+      - music
+      - video
+      - gallery
+      - books
+  - This pod is on-demand
+
 - Auth Pod service for Authentik, authentik-worker
-    - authentik
-    - authentik-worker
-    - Subdomain: auth
-  This pod is always running.
-  The authentik-worker has to setup podman socket according to the document as we use rootless podman. Implement this with quadlets and configuration template.
+  - service:auth
+    - app:authentik
+      - functions
+        - data
+    - app:authentik-worker
+      - functions
+        - data
+    - subdomain
+      - auth
+  - This pod is always running
+  - The authentik-worker has to setup podman socket according to the document as we use rootless podman. Implement this with quadlets and configuration template.
+
 - Vault Pod with vaultwarden. Use SQLite, the default database and easy to restore or recover. This Pod can be separate run with Load balancer only without any other Pods. 
-    - vaultwarden
-    - Subdomain: vault
-  This pod is always running.
+  - service:vault
+    - app:vaultwarden
+      - functions
+        - data
+    - subdomain
+      - vault
+  - This pod is always running
+
 - Wiki Pod, this will be the wiki and documentation app
-    - wikijs
-    - Subdomain: wiki
-  This pod is always running
-- Meeting
-    - jitsi
-    - Subdomain: meeting
+  - service:wiki
+    - app:wikijs
+      - functions
+        - data
+    - subdomain 
+      - wiki
+  - This pod is always running
+
+- Meeting pod
+  - service:meeting
+    - app:jitsi
+      - functions
+        - data
+    - subdomain
+      - meeting
+
 - Make the stack easy to add new pod(s) with mini steps
 - Keep simple scripts to do initial deployment including credential initial and management, update deployment and backup / recovery deployment
 - Shipping pod(container) logs, application logs(e.g. Nextcloud) to Grafana Loki. 

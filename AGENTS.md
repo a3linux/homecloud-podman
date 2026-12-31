@@ -9,7 +9,7 @@ For subagents and team, please go to _agents_ folder for more details.
 
 - Keep things simple and clear
 - Do not assume and ask questions when it is unsure
-- Beside this file, reference for more details in docs/ folder and NO CHANGES in docs/ folder
+- AI DO NOT change contents in folder docs/ and this file AGENTS.md
 - Change permission granted to AI Agents for folders homecloud/, quadlets/ and scripts/
 
 ## Architecture & Core Principles
