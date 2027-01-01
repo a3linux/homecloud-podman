@@ -1,44 +1,76 @@
 # HomeCloud release image pins
+#
 # Format: SERVICE=IMAGE:TAG
-# Edit these versions before each release; deployment/update scripts read this file.
-# Keep pins immutable between releases for reproducibility.
+#
+# Use stable release channels, not development/nightly images.
+# For production releases, resolve and record immutable image digests.
+#
+# Core infrastructure
 
-# Core infrastructure (always-running)
-LB_CADDY=docker.io/library/caddy:2.8
-RDS_POSTGRES=docker.io/library/postgres:16
-RDS_MARIADB=docker.io/library/mariadb:11
-REDIS=docker.io/library/redis:7
-EK_ELASTICSEARCH=docker.io/library/elasticsearch:8
-ADMIN_ADMINER=docker.io/library/adminer:4
-ADMIN_KIBANA=docker.io/library/kibana:8
-AUTH_AUTHENTIK=docker.io/library/authelia/authelia:2
-VAULT_VAULTWARDEN=docker.io/library/vaultwarden/server:1
-WIKI_WIKIJS=docker.io/library/requetsik/wikijs:4
+LB_CADDY=docker.io/library/caddy:2
+
+RDS_POSTGRES=docker.io/library/postgres:18
+
+RDS_MARIADB=docker.io/library/mariadb:12.3
+
+REDIS=docker.io/library/redis:8
+
+EK_ELASTICSEARCH=docker.io/library/elasticsearch:9
+
+ADMIN_ADMINER=docker.io/library/adminer:5
+
+ADMIN_KIBANA=docker.io/library/kibana:9
+
+AUTH_AUTHENTIK=ghcr.io/goauthentik/server:1.4.0
+
+VAULT_VAULTWARDEN=docker.io/vaultwarden/server:1
+
+WIKI_WIKIJS=docker.io/requarks/wiki:3
 
 # Cloud / Nextcloud stack
-CLOUD_NEXTCLOUD=docker.io/library/nextcloud:28
-CLOUD_TALK=docker.io/library/nextcloud/talk:14
-CLOUD_WHITEBOARD=docker.io/library/nextcloud/whiteboard:20
-CLOUD_IMAGINARY=docker.io/library/imaginary:1
+
+CLOUD_NEXTCLOUD=docker.io/library/nextcloud:36
+
+# Talk is normally provided as a Nextcloud app.
+# Do not independently deploy an arbitrary Talk version.
+
+CLOUD_WHITEBOARD=ghcr.io/nextcloud-releases/whiteboard:stable
+
+CLOUD_IMAGINARY=ghcr.io/nextcloud-releases/aio-imaginary:latest
 
 # Media (on-demand)
-MEDIA_JELLYFIN=docker.io/library/linuxserver/linuxserver-jellyfin:2
-MEDIA_KAVITA=docker.io/library/kavitareview/kavita:0
-MEDIA_NAVIDRONE=docker.io/library/navidrome/navidrome:2
-MEDIA_PHOTOPRISM=docker.io/library/photoprism/photoprism:2
+
+MEDIA_JELLYFIN=docker.io/jellyfin/jellyfin:10
+
+MEDIA_KAVITA=docker.io/jvmilazz0/kavita:0.9.1
+
+MEDIA_NAVIDROME=docker.io/deluan/navidrome:0.63.2
+
+MEDIA_PHOTOPRISM=docker.io/photoprism/photoprism:latest
 
 # Office
-OFFICE_DOCUMENTSERVER=docker.io/library/eurooffice/documentserver:8
+
+OFFICE_DOCUMENTSERVER=docker.io/collabora/code:latest
 
 # Monitoring
-MONITOR_PROMETHEUS=docker.io/library/prometheus/prometheus:2
-MONITOR_GRAFANA=docker.io/library/grafana:10
-MONITOR_LOKI=docker.io/library/grafana/loki:3
-MONITOR_CADVISOR=docker.io/library/grafana/cadvisor:2
-MONITOR_NODE_EXPORTER=docker.io/library/prom/node-exporter:1
+
+MONITOR_PROMETHEUS=docker.io/prom/prometheus:v3
+
+MONITOR_GRAFANA=docker.io/grafana/grafana:13
+
+MONITOR_LOKI=docker.io/grafana/loki:3
+
+MONITOR_CADVISOR=gcr.io/cadvisor/cadvisor:v0.55.1
+
+MONITOR_NODE_EXPORTER=docker.io/prom/node-exporter:v1
 
 # Meeting
-MEETING_JITSI=docker.io/library/jitsi/jvico:2
+#
+# Jitsi is a multi-container application.
+# Configure web, prosody, jicofo and jvb separately.
+
+MEETING_JITSI=docker.io/jitsi/web:stable
 
 # Health
-HEALTH_WHOAMI=docker.io/library/traefik/whoami:1
+
+HEALTH_WHOAMI=docker.io/traefik/whoami:v1.11.0

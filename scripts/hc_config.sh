@@ -50,6 +50,7 @@ echo "HomeCloud config loaded. APPS_PATH=$APPS_PATH LOGS_PATH=$LOGS_PATH DATA_PA
 # release-tags.txt maps logical service -> IMAGE:TAG.
 # load_release_tags reads it and exports HC_TAG_<SERVICE>=IMAGE:TAG variables.
 # apply_image_pins substitutes pinned images into Quadlet files at deploy time.
+# verify_release_images confirms every pinned image is pullable before deploy.
 # ---------------------------------------------------------------------------
 RELEASE_TAGS_FILE="${RELEASE_TAGS_FILE:-$PROJECT_ROOT/release-tags.txt}"
 
@@ -76,13 +77,54 @@ apply_image_pins() {
   local tmp
   tmp="$(mktemp)"
   cp "$src" "$tmp"
+  # Read the Quadlet's Image= line to get the simple image name.
+  # Quadlets use: Image=docker.io/library/<name>:latest
+  local image_line
+  image_line="$(grep '^Image=' "$tmp" | head -1)"
+  if [[ -z "$image_line" ]]; then
+    cp "$tmp" "$dst"
+    rm -f "$tmp"
+    return 0
+  fi
+  # Extract simple name: Image=docker.io/library/<name>:latest -> <name>
+  local simple
+  simple="${image_line#Image=}"            # docker.io/library/<name>:latest
+  simple="${simple#docker.io/library/}"    # <name>:latest
+  simple="${simple%%:*}"                   # <name>
+  # Find manifest entry whose image short name matches <name>.
+  # Image short name = component after last '/', minus tag.
+  local pinned=""
   while IFS='=' read -r svc image; do
     [[ -z "$svc" || "$svc" == \#* || -z "$image" ]] && continue
-    repo="${image#docker.io/library/}"
-    repo="${repo%%:*}"
-    tag="${image##*:}"
-    sed -i "s#Image=docker.io/library/${repo}:latest#Image=docker.io/library/${repo}:${tag}#g" "$tmp"
+    local short="${image##*/}"
+    short="${short%%:*}"
+    # Compare by last path component so nested names (traefik/whoami,
+    # prometheus/prometheus) match the manifest short name.
+    local simple_base="${simple##*/}"
+    if [[ "$short" == "$simple_base" ]]; then
+      pinned="$image"
+      break
+    fi
   done < "$RELEASE_TAGS_FILE"
+  if [[ -n "$pinned" ]]; then
+    # Replace the whole Image= line with the pinned image.
+    sed -i "0,/^Image=/{s#^Image=.*#Image=$pinned#}" "$tmp"
+  fi
   cp "$tmp" "$dst"
   rm -f "$tmp"
+}
+verify_release_images() {
+  local failed=0
+  while IFS='=' read -r svc image; do
+    [[ -z "$svc" || "$svc" == \#* || -z "$image" ]] && continue
+    echo "Verifying $image ..."
+    if ! podman pull "$image" >/dev/null 2>&1; then
+      echo "ERROR: cannot pull $image (service: $svc). Correct the tag in release-tags.txt."
+      failed=1
+    fi
+  done < "$RELEASE_TAGS_FILE"
+  if [[ $failed -eq 0 ]]; then
+    echo "All pinned images verified pullable."
+  fi
+  return $failed
 }

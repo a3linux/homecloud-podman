@@ -9,6 +9,7 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck disable=1091
 source "$PROJECT_ROOT/scripts/hc_config.sh"
 load_release_tags
+verify_release_images
 
 echo "=== HomeCloud Environment Preparation ==="
 echo "User: $(id -un) (UID $(id -u))"
