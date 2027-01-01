@@ -1,0 +1,54 @@
+# HomeCloud Podman networks
+# Per docs/DESIGN.md - each service pod isolated on its own network
+
+# net-lb - public facing (load balancer)
+[Network]
+Name=net-lb
+
+# net-health - health / uptime
+[Network]
+Name=net-health
+
+# net-database - postgresql and mariadb (RDS)
+[Network]
+Name=net-database
+
+# net-cloud - nextcloud stack
+[Network]
+Name=net-cloud
+
+# net-admin - internal admin tools (Kibana, Adminer) - local only
+[Network]
+Name=net-admin
+
+# net-es - elasticsearch
+[Network]
+Name=net-es
+
+# net-redis - redis
+[Network]
+Name=net-redis
+
+# net-monitor - prometheus, grafana, loki
+[Network]
+Name=net-monitor
+
+# net-vault - vaultwarden
+[Network]
+Name=net-vault
+
+# net-auth - authentik
+[Network]
+Name=net-auth
+
+# net-media - music, video, gallery, books (on-demand)
+[Network]
+Name=net-media
+
+# net-wiki - wikijs
+[Network]
+Name=net-wiki
+
+# net-meeting - jitsi
+[Network]
+Name=net-meeting

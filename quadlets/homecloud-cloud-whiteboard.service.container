@@ -1,0 +1,16 @@
+# Whiteboard container - Cloud pod
+[Container]
+ContainerName=whiteboard
+Image=docker.io/library/nextcloud/whiteboard:latest
+Pod=homecloud-cloud
+Network=net-cloud
+Volume=APPS_PATH/cloud/whiteboard:/data:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on cloud pod
+After=homecloud-cloud.pod.container
+
+[Install]
+WantedBy=multi-user.target

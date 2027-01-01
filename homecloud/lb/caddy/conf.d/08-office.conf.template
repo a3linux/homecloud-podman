@@ -1,0 +1,5 @@
+# Office - Euro-Office DocumentServer (net-cloud)
+# office.homecloud.tld -> euro-office container
+# office.homecloud.tld {
+#     reverse_proxy euro-office:8080
+# }

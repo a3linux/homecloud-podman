@@ -1,0 +1,24 @@
+# MariaDB container - RDS
+# Per docs/DESIGN.md: service:rds, app:mariaDB, subdomain: mysql
+# Credentials via systemd-credential (MYSQL_ROOT_PASSWORD)
+
+[Container]
+ContainerName=mariadb
+Image=docker.io/library/mariadb:latest
+Pod=homecloud-rds
+Network=net-database
+Volume=APPS_PATH/rds/mariadb/data:/var/lib/mysql:z
+Volume=LOGS_PATH/rds/mariadb:/var/log/mysql:z
+# Credentials via systemd-credential
+systemd-credential=MYSQL_ROOT_PASSWORD=$HOME/.config/systemd/credentials/rds/mariadb_password
+# Tell MariaDB to read password from credential file
+Environment=MYSQL_ROOT_PASSWORD_FILE=/run/container-credentials/mariadb_password
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on RDS pod
+After=homecloud-rds.pod.container
+
+[Install]
+WantedBy=multi-user.target

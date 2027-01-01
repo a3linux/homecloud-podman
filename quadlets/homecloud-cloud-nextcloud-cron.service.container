@@ -1,0 +1,16 @@
+# Nextcloud cron container - Cloud pod
+[Container]
+ContainerName=nextcloud-cron
+Image=docker.io/library/nextcloud:latest
+Pod=homecloud-cloud
+Network=net-cloud
+Volume=APPS_PATH/cloud/nextcloud-cron:/var/www/nextcloud:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on cloud pod
+After=homecloud-cloud.pod.container
+
+[Install]
+WantedBy=multi-user.target

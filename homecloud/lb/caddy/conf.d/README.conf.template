@@ -1,0 +1,32 @@
+# =============================================================================
+# Caddy Reverse-Proxy Configuration Reference
+# HomeCloud Load Balancer (Caddy with systemd socket activation on 80/443)
+# =============================================================================
+
+# Structure:
+#   01-lb.conf         - Main entry, imports all conf.d/*.conf, static www site
+#   02-health.conf     - health -> whoami
+#   03-rds.conf        - RDS databases (commented - not public)
+#   04-admin.conf      - adminer, kibana (local network only)
+#   05-redis.conf      - redis
+#   06-ek.conf         - elasticsearch
+#   07-cloud.conf      - nextcloud, nextcloud-cron, imaginary, whiteboard, talk, talk-record
+#   08-office.conf     - euro-office
+#   09-monitor.conf    - prometheus, grafana, loki
+#   10-auth.conf       - authentik
+#   11-vault.conf      - vaultwarden
+#   12-wiki.conf       - wikijs
+#   13-media.conf      - navidrone, jellyfin, kavita, photoprism (on-demand)
+#   14-meeting.conf    - jitsi
+
+# Backend hostnames are Podman container names resolved via pod DNS.
+# Format: reverse_proxy <containerName>:<port>
+
+# TLS:
+#   Dev: self-signed SAN for homecloud.local and *.homecloud.local
+#   Prod: ZeroSSL multiple-SAN auto-renew (set email in 01-lb.conf)
+
+# To activate a service, uncomment its server block in the relevant conf file.
+# On-demand pods (media, meeting) must be started before accessing:
+#   systemctl --user start homecloud-media.pod.container
+#   systemctl --user start homecloud-meeting.pod.container

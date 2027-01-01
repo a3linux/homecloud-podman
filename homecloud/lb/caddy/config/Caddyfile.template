@@ -1,0 +1,26 @@
+# HomeCloud Caddyfile - Load Balancer / Reverse Proxy
+# Subdomain-based routing with ZeroSSL auto-TLS
+# Copy to Caddyfile and replace {DOMAIN} placeholders with production domains.
+
+# --- Dev: homecloud.local with self-signed SAN certificate ---
+# {lb_domain}, {health_domain}, {cloud_domain}, etc. resolve locally
+
+# --- Production: ZeroSSL auto-renew ---
+# email = "admin@example.com"  # ZeroSSL requires an email for certificate issuance
+
+# Enable systemd socket activation - Caddy uses systemd-provided sockets on 80/443
+# When systemd activates Caddy via socket activation, it passes the listen fd.
+# Caddy automatically uses the inherited fd for its listeners.
+
+# Load additional configs from conf.d
+import conf.d/*.conf
+
+# Default site - static www
+www {
+    root * /usr/share/caddy/www
+    file_server
+}
+
+# TLS is handled by Caddy:
+# - Dev: self-signed SAN cert for homecloud.local and *.homecloud.local
+# - Prod: ZeroSSL, auto-renew, multiple SANs per certificate

@@ -1,0 +1,9 @@
+# Redis Pod - cache service (always running)
+# Subdomain: redis
+
+[Pod]
+Name=homecloud-redis
+Network=net-redis
+
+[Install]
+WantedBy=multi-user.target

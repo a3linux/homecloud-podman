@@ -1,0 +1,11 @@
+# Load Balancer Pod - Caddy (always running)
+# Per docs/DESIGN.md: Caddy with ZeroSSL auto-renew, systemd socket activation on 80/443
+# Hosts a static site; subdomain: www
+
+[Pod]
+Name=homecloud-lb
+# Publish ports via socket activation (systemd handles listen on 80/443)
+# Caddy container binds to the socket passed by systemd
+
+[Install]
+WantedBy=multi-user.target

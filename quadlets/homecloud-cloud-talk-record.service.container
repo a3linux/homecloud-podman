@@ -1,0 +1,16 @@
+# Talk-record container - Cloud pod
+[Container]
+ContainerName=talk-record
+Image=docker.io/library/nextcloud/talk:latest
+Pod=homecloud-cloud
+Network=net-cloud
+Volume=APPS_PATH/cloud/talk-record:/data:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on cloud pod
+After=homecloud-cloud.pod.container
+
+[Install]
+WantedBy=multi-user.target

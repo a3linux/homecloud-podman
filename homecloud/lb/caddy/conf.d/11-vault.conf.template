@@ -1,0 +1,5 @@
+# Vault - Vaultwarden (net-vault, SQLite)
+# vault.homecloud.tld -> vaultwarden container
+vault.homecloud.tld {
+    reverse_proxy vaultwarden:8080
+}

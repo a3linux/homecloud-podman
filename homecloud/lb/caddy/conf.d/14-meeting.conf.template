@@ -1,0 +1,5 @@
+# Meeting - Jitsi (net-meeting)
+# meeting.homecloud.tld -> jitsi container
+# meeting.homecloud.tld {
+#     reverse_proxy jitsi:8080
+# }

@@ -1,0 +1,12 @@
+# RDS databases (net-database) - typically NOT exposed publicly
+# Only expose if you have a documented need with proper authentication
+
+# psql.homecloud.tld -> postgresql (net-database)
+# psql.homecloud.tld {
+#     reverse_proxy postgresql:5432
+# }
+
+# mysql.homecloud.tld -> mariadb (net-database)
+# mysql.homecloud.tld {
+#     reverse_proxy mariadb:3306
+# }

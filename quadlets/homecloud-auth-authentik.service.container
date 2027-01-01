@@ -1,0 +1,23 @@
+# Authentik container
+# Per docs/DESIGN.md: service:auth, app:authentik, subdomain: auth
+# Credentials via systemd-credential
+
+[Container]
+ContainerName=authentik
+Image=docker.io/library/authelia/authelia:latest
+Pod=homecloud-auth
+Network=net-auth
+Volume=APPS_PATH/auth/authentik:/config:z
+# Credentials via systemd-credential
+systemd-credential=AUTHENTIK_PASSWORD=$HOME/.config/systemd/credentials/auth/authentik_password
+# Tell Authentik to read password from credential file
+Environment=AUTHENTIK_PASSWORD_FILE=/run/container-credentials/authentik_password
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on auth pod
+After=homecloud-auth.pod.container
+
+[Install]
+WantedBy=multi-user.target

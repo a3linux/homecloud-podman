@@ -1,0 +1,9 @@
+# Admin Pod - Adminer + Kibana (always running, local network only)
+# Per docs/DESIGN.md: accessible from local network only
+
+[Pod]
+Name=homecloud-admin
+Network=net-admin
+
+[Install]
+WantedBy=multi-user.target

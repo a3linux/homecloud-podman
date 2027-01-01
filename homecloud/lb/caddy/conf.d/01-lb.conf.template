@@ -1,0 +1,21 @@
+# =============================================================================
+# Load Balancer - Caddy main entry point
+# Subdomain-based routing. Each backend pod is reached via its Podman network
+# internal service name:port. Container names resolve via Podman pod DNS.
+# =============================================================================
+
+# Dev: homecloud.local with self-signed SAN certificate
+# Prod: ZeroSSL auto-renew (email required for ZeroSSL issuance)
+# Uncomment and set email for production:
+# email = "admin@example.com"
+
+# Import all service-specific configs
+import conf.d/*.conf
+
+# Default static site (www subdomain)
+www {
+    root * /usr/share/caddy/www
+    file_server
+    hide /etc/caddy/Caddyfile
+    hide /etc/caddy/conf.d
+}

@@ -1,0 +1,18 @@
+# Jellyfin container - video
+[Container]
+ContainerName=jellyfin
+Image=docker.io/library/linuxserver/linuxserver-jellyfin:latest
+Pod=homecloud-media
+Network=net-media
+Volume=DATA_PATH/media/jellyfin/videos:/videos:z
+Volume=APPS_PATH/media/jellyfin/config:/config:z
+Volume=LOGS_PATH/media/jellyfin:/log:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on media pod
+After=homecloud-media.pod.container
+
+[Install]
+WantedBy=multi-user.target

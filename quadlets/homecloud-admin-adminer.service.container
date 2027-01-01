@@ -1,0 +1,19 @@
+# Adminer container - Admin pod (local network only)
+# Per docs/DESIGN.md: service:admin, app:adminer, subdomain: adminer
+# Accessible from local network only.
+
+[Container]
+ContainerName=adminer
+Image=docker.io/library/adminer:latest
+Pod=homecloud-admin
+Network=net-admin
+# Adminer connects to databases on net-database (postgresql/mariadb)
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on admin pod
+After=homecloud-admin.pod.container
+
+[Install]
+WantedBy=multi-user.target

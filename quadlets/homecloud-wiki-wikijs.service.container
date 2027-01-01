@@ -1,0 +1,23 @@
+# WikiJS container
+# Per docs/DESIGN.md: service:wiki, app:wikijs, subdomain: wiki
+# Credentials via systemd-credential
+
+[Container]
+ContainerName=wikijs
+Image=docker.io/library/requetsik/wikijs:latest
+Pod=homecloud-wiki
+Network=net-wiki
+Volume=APPS_PATH/wiki/wikijs/data:/wiki/data:z
+# Credentials via systemd-credential
+systemd-credential=WIKIJS_ADMIN_PASSWORD=$HOME/.config/systemd/credentials/wiki/wikijs_password
+# Tell WikiJS to read password from credential file
+Environment=WIKIJS_ADMIN_PASSWORD_FILE=/run/container-credentials/wikijs_password
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on wiki pod
+After=homecloud-wiki.pod.container
+
+[Install]
+WantedBy=multi-user.target

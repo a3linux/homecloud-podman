@@ -1,0 +1,18 @@
+# Navidrone container - music
+[Container]
+ContainerName=navidrone
+Image=docker.io/library/navidrome/navidrome:latest
+Pod=homecloud-media
+Network=net-media
+Volume=DATA_PATH/media/navidrone/music:/music:z
+Volume=APPS_PATH/media/navidrone/config:/config:z
+Volume=LOGS_PATH/media/navidrone:/var/log/navidrome:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on media pod
+After=homecloud-media.pod.container
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+# Office Pod - Euro-Office DocumentServer (always running)
+# Subdomain: office
+
+[Pod]
+Name=homecloud-office
+Network=net-cloud
+
+[Install]
+WantedBy=multi-user.target

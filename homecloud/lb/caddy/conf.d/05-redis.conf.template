@@ -1,0 +1,4 @@
+# redis.homecloud.tld -> redis container (net-redis)
+# redis.homecloud.tld {
+#     reverse_proxy redis:6379
+# }

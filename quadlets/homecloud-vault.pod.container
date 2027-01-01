@@ -1,0 +1,11 @@
+# Vault Pod - Vaultwarden (always running)
+# Subdomain: vault
+# SQLite default database - easy to restore/recover
+# Can run with Load Balancer only
+
+[Pod]
+Name=homecloud-vault
+Network=net-vault
+
+[Install]
+WantedBy=multi-user.target

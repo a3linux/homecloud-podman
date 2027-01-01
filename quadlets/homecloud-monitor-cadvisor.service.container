@@ -1,0 +1,16 @@
+# cAdvisor container - Monitoring pod (container metrics)
+[Container]
+ContainerName=cadvisor
+Image=docker.io/library/grafana/cadvisor:latest
+Pod=homecloud-monitor
+Network=net-monitor
+# cAdvisor exposes container metrics to Prometheus
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on monitor pod
+After=homecloud-monitor.pod.container
+
+[Install]
+WantedBy=multi-user.target

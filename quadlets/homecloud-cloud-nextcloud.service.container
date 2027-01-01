@@ -1,0 +1,29 @@
+# Nextcloud container (AIO-style)
+# Per docs/DESIGN.md: service:cloud, app:nextcloud, subdomain: cloud
+# Data location: default DATA_PATH/cloud/nextcloud (configurable)
+# Credentials via systemd-credential (db password, admin password, etc)
+
+[Container]
+ContainerName=nextcloud
+Image=docker.io/library/nextcloud:latest
+Pod=homecloud-cloud
+Network=net-cloud
+# Persistent data: configurable, default DATA_PATH/cloud/nextcloud
+Volume=${DATA_PATH:-$HOME/hc_data}/cloud/nextcloud/data:/var/www/nextcloud/data:z
+Volume=APPS_PATH/cloud/nextcloud/config:/var/www/nextcloud/config:z
+Volume=LOGS_PATH/cloud/nextcloud:/var/www/nextcloud/data/updater/logs:z
+# Credentials via systemd-credential
+systemd-credential=NEXTCLOUD_ADMIN_PASSWORD=$HOME/.config/systemd/credentials/cloud/nextcloud_admin_password
+systemd-credential=NEXTCLOUD_DB_PASSWORD=$HOME/.config/systemd/credentials/cloud/nextcloud_db_password
+# Tell Nextcloud to read passwords from credential files
+Environment=NEXTCLOUD_ADMIN_PASSWORD_FILE=/run/container-credentials/nextcloud_admin_password
+Environment=NEXTCLOUD_DB_PASSWORD_FILE=/run/container-credentials/nextcloud_db_password
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on cloud pod
+After=homecloud-cloud.pod.container
+
+[Install]
+WantedBy=multi-user.target

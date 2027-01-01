@@ -1,0 +1,17 @@
+# Prometheus container
+[Container]
+ContainerName=prometheus
+Image=docker.io/library/prometheus/prometheus:latest
+Pod=homecloud-monitor
+Network=net-monitor
+Volume=APPS_PATH/monitor/prometheus:/etc/prometheus:z
+Volume=LOGS_PATH/monitor/prometheus:/var/log/prometheus:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on monitor pod
+After=homecloud-monitor.pod.container
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+# Auth - Authentik + authentik-worker (net-auth)
+# auth.homecloud.tld -> authentik container
+auth.homecloud.tld {
+    reverse_proxy authentik:8080
+}

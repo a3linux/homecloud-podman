@@ -1,0 +1,17 @@
+# Kavita container - books
+[Container]
+ContainerName=kavita
+Image=docker.io/library/kavitareview/kavita:latest
+Pod=homecloud-media
+Network=net-media
+Volume=DATA_PATH/media/kavita/books:/books:z
+Volume=APPS_PATH/media/kavita/config:/config:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on media pod
+After=homecloud-media.pod.container
+
+[Install]
+WantedBy=multi-user.target

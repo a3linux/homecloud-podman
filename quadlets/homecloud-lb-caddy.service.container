@@ -1,0 +1,32 @@
+# Caddy container - Load Balancer / Reverse Proxy
+# Per docs/DESIGN.md: ZeroSSL auto-renew, self-signed SAN certs for homecloud.local (dev)
+# Socket activation: systemd listens on 80/443, passes fd to Caddy
+# Caddy is configured to use systemd-provided sockets via socket activation
+
+[Container]
+ContainerName=caddy
+Image=docker.io/library/caddy:latest
+Pod=homecloud-lb
+# Caddy listens on systemd-provided sockets (80/443) via socket activation
+# The systemd socket passes file descriptors to Caddy on incoming connections
+# Caddy config, certs, conf.d mounted from APPS_PATH
+Environment=CADDY_CONFIG=/etc/caddy
+# Mount application config and certs
+Volume=APPS_PATH/lb/caddy/config:/etc/caddy:z
+Volume=APPS_PATH/lb/caddy/conf.d:/etc/caddy/conf.d:z
+Volume=APPS_PATH/lb/caddy/certs:/etc/caddy/certs:z
+Volume=LOGS_PATH/lb/caddy:/var/log/caddy:z
+# Caddy handles TLS certs; ZeroSSL for production, self-signed SAN for homecloud.local dev
+# No secrets in config files - credentials via systemd-credential
+
+[Service]
+# Socket activation for ports 80/443 - systemd manages the listen sockets
+# Caddy is activated by systemd socket on incoming connections
+Restart=on-failure
+RestartSec=10
+# Depend on the socket being available
+After=homecloud-lb-caddy.socket
+Requires=homecloud-lb-caddy.socket
+
+[Install]
+WantedBy=multi-user.target

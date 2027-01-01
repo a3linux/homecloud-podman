@@ -1,0 +1,17 @@
+# Kibana container - Admin pod (local network only)
+[Container]
+ContainerName=kibana
+Image=docker.io/library/kibana:latest
+Pod=homecloud-admin
+Network=net-admin
+Volume=APPS_PATH/admin/kibana/data:/usr/share/kibana/data:z
+# Connects to Elasticsearch on net-es
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on admin pod
+After=homecloud-admin.pod.container
+
+[Install]
+WantedBy=multi-user.target

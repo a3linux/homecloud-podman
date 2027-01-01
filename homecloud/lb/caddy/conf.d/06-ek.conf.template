@@ -1,0 +1,5 @@
+# EK stack (net-es)
+# es.homecloud.tld -> elasticsearch (net-es)
+# es.homecloud.tld {
+#     reverse_proxy elasticsearch:9200
+# }

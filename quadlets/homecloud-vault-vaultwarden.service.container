@@ -1,0 +1,23 @@
+# Vaultwarden container (SQLite)
+# Per docs/DESIGN.md: service:vault, app:vaultwarden, subdomain: vault
+# Credentials via systemd-credential
+
+[Container]
+ContainerName=vaultwarden
+Image=docker.io/library/vaultwarden/server:latest
+Pod=homecloud-vault
+Network=net-vault
+Volume=DATA_PATH/vault/vaultwarden/data:/data:z
+# Credentials via systemd-credential
+systemd-credential=VAULTWARDEN_PASSWORD=$HOME/.config/systemd/credentials/vault/vaultwarden_password
+# Tell Vaultwarden to read password from credential file
+Environment=VAULTWARDEN_PASSWORD_FILE=/run/container-credentials/vaultwarden_password
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on vault pod
+After=homecloud-vault.pod.container
+
+[Install]
+WantedBy=multi-user.target

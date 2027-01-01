@@ -1,0 +1,16 @@
+# Jitsi container
+[Container]
+ContainerName=jitsi
+Image=docker.io/library/jitsi/jvico:latest
+Pod=homecloud-meeting
+Network=net-meeting
+Volume=DATA_PATH/meeting/jitsi:/data:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on meeting pod
+After=homecloud-meeting.pod.container
+
+[Install]
+WantedBy=multi-user.target

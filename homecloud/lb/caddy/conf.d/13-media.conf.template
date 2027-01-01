@@ -1,0 +1,25 @@
+# =============================================================================
+# Media pod (net-media) - ON-DEMAND
+# Start with: systemctl --user start homecloud-media.pod.container
+# Navidrone (music), Jellyfin (video), Kavita (books), Photoprism (gallery)
+# =============================================================================
+
+# music.homecloud.tld -> navidrone container
+# music.homecloud.tld {
+#     reverse_proxy navidrone:8080
+# }
+
+# video.homecloud.tld -> jellyfin container
+# video.homecloud.tld {
+#     reverse_proxy jellyfin:8080
+# }
+
+# gallery.homecloud.tld -> photoprism container
+# gallery.homecloud.tld {
+#     reverse_proxy photoprism:2340
+# }
+
+# books.homecloud.tld -> kavita container
+# books.homecloud.tld {
+#     reverse_proxy kavita:8080
+# }

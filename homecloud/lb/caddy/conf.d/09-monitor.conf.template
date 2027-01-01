@@ -1,0 +1,19 @@
+# =============================================================================
+# Monitoring stack (net-monitor)
+# Prometheus, Grafana, Loki
+# =============================================================================
+
+# prometheus.homecloud.tld -> prometheus container
+prometheus.homecloud.tld {
+    reverse_proxy prometheus:9090
+}
+
+# grafana.homecloud.tld -> grafana container
+grafana.homecloud.tld {
+    reverse_proxy grafana:3000
+}
+
+# loki.homecloud.tld -> loki container (log collection)
+# loki.homecloud.tld {
+#     reverse_proxy loki:3100
+# }

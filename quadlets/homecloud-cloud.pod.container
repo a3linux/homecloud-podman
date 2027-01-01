@@ -1,0 +1,12 @@
+# Cloud Pod - Nextcloud stack (always running)
+# Per docs/DESIGN.md: reference nextcloud/all-in-one
+# nextcloud, nextcloud-cron, imaginary, whiteboard, talk, talk-record
+# Subdomains: cloud, talk, wb
+# Data location: default APP_PATH/cloud/nextcloud (configurable)
+
+[Pod]
+Name=homecloud-cloud
+Network=net-cloud
+
+[Install]
+WantedBy=multi-user.target

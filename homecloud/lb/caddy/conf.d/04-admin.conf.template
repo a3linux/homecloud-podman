@@ -1,0 +1,12 @@
+# Admin tools (net-admin) - LOCAL NETWORK ONLY
+# These are internal admin UIs, restrict to trusted networks
+
+# adminer.homecloud.tld -> adminer container (net-admin)
+# adminer.homecloud.tld {
+#     reverse_proxy adminer:8080
+# }
+
+# kibana.homecloud.tld -> kibana container (net-admin)
+# kibana.homecloud.tld {
+#     reverse_proxy kibana:5601
+# }

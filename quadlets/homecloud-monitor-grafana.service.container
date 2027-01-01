@@ -1,0 +1,18 @@
+# Grafana container
+[Container]
+ContainerName=grafana
+Image=docker.io/library/grafana:latest
+Pod=homecloud-monitor
+Network=net-monitor
+Volume=APPS_PATH/monitor/grafana:/var/lib/grafana:z
+Volume=LOGS_PATH/monitor/grafana:/var/log/grafana:z
+# Connects to Loki and Prometheus
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on monitor pod
+After=homecloud-monitor.pod.container
+
+[Install]
+WantedBy=multi-user.target

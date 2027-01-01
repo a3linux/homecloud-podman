@@ -1,0 +1,84 @@
+# Reverse proxy subdomain routing
+# Each backend pod is reached via its Podman network internal service name:port
+
+# health -> whoami (net-health)
+# health.homecloud.tld {
+#     reverse_proxy whoami:8080 {
+#         # optional health check
+#     }
+# }
+
+# rds databases -> postgresql/mariadb (net-database) - typically not exposed publicly
+# psql.homecloud.tld {
+#     reverse_proxy postgresql:5432
+# }
+# mysql.homecloud.tld {
+#     reverse_proxy mariadb:3306
+# }
+
+# cloud -> nextcloud (net-cloud)
+# cloud.homecloud.tld {
+#     reverse_proxy nextcloud:80
+# }
+# talk.homecloud.tld {
+#     reverse_proxy talk:8080
+# }
+# wb.homecloud.tld {
+#     reverse_proxy whiteboard:8080
+# }
+
+# admin tools -> adminer/kibana (net-admin, local only)
+# adminer.homecloud.tld {
+#     reverse_proxy adminer:8080
+# }
+# kibana.homecloud.tld {
+#     reverse_proxy kibana:5601
+# }
+
+# redis (net-redis)
+# redis.homecloud.tld {
+#     reverse_proxy redis:6379
+# }
+
+# elasticsearch (net-es)
+# es.homecloud.tld {
+#     reverse_proxy elasticsearch:9200
+# }
+
+# vault (net-vault)
+# vault.homecloud.tld {
+#     reverse_proxy vaultwarden:8080
+# }
+
+# auth (net-auth)
+# auth.homecloud.tld {
+#     reverse_proxy authentik:8080
+# }
+
+# wiki (net-wiki)
+# wiki.homecloud.tld {
+#     reverse_proxy wikijs:8080
+# }
+
+# media (net-media) - on-demand, start before accessing
+# music.homecloud.tld {
+#     reverse_proxy navidrone:8080
+# }
+# video.homecloud.tld {
+#     reverse_proxy jellyfin:8080
+# }
+# gallery.homecloud.tld {
+#     reverse_proxy photoprism:2340
+# }
+# books.homecloud.tld {
+#     reverse_proxy kavita:8080
+# }
+
+# meeting (net-meeting)
+# meeting.homecloud.tld {
+#     reverse_proxy jitsi:8080
+# }
+
+# Note: Backend hostnames are the container names within the pod.
+# Podman DNS inside a pod resolves container names, so reverse_proxy uses
+# <containerName>:<port>.

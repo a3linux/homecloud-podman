@@ -1,0 +1,17 @@
+# Redis container
+[Container]
+ContainerName=redis
+Image=docker.io/library/redis:latest
+Pod=homecloud-redis
+Network=net-redis
+Volume=APPS_PATH/redis/data:/data:z
+Volume=LOGS_PATH/redis:/var/log/redis:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on redis pod
+After=homecloud-redis.pod.container
+
+[Install]
+WantedBy=multi-user.target

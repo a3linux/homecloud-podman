@@ -1,0 +1,9 @@
+# Health Pod - traefik/whoami (always running)
+# Per docs/DESIGN.md: serves /health endpoint and health.domain.com
+
+[Pod]
+Name=homecloud-health
+Network=net-health
+
+[Install]
+WantedBy=multi-user.target

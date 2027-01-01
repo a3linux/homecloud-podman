@@ -1,0 +1,24 @@
+# Elasticsearch container
+# Per docs/DESIGN.md: service:ek, app:elasticsearch, subdomain: es
+# Credentials via systemd-credential
+
+[Container]
+ContainerName=elasticsearch
+Image=docker.io/library/elasticsearch:latest
+Pod=homecloud-ek
+Network=net-es
+Volume=DATA_PATH/ek/elasticsearch/data:/usr/share/elasticsearch/data:z
+Volume=LOGS_PATH/ek/elasticsearch:/var/log/elasticsearch:z
+# Credentials via systemd-credential
+systemd-credential=ELASTIC_PASSWORD=$HOME/.config/systemd/credentials/ek/elasticsearch_password
+# Tell Elasticsearch to read password from credential file
+Environment=ELASTIC_PASSWORD_FILE=/run/container-credentials/elasticsearch_password
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on EK pod
+After=homecloud-ek.pod.container
+
+[Install]
+WantedBy=multi-user.target

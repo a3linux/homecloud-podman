@@ -1,0 +1,17 @@
+# Photoprism container - photo gallery
+[Container]
+ContainerName=photoprism
+Image=docker.io/library/photoprism/photoprism:latest
+Pod=homecloud-media
+Network=net-media
+Volume=DATA_PATH/media/photoprism:/photoprism:z
+Volume=APPS_PATH/media/photoprism/config:/config:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on media pod
+After=homecloud-media.pod.container
+
+[Install]
+WantedBy=multi-user.target

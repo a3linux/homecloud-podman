@@ -1,0 +1,13 @@
+# Systemd socket activation for Caddy on ports 80/443
+# Per docs/DESIGN.md: systemd socket activation feature to listen on 80/443
+# systemd listens on 80/443, passes fd to Caddy on socket activation
+
+[Socket]
+ListenStream=0.0.0.0:80
+ListenStream=0.0.0.0:443
+BindFree=yes
+# Pass socket file descriptors to the Caddy service
+SocketPasses=homecloud-lb-caddy.service
+
+[Install]
+WantedBy=sockets.target

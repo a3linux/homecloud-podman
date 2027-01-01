@@ -1,0 +1,26 @@
+# Authentik-worker container - Auth pod
+# Per docs/DESIGN.md: authentik-worker must setup podman socket for rootless Podman.
+# The worker needs access to the Podman socket to manage pods/containers.
+# Mount the rootless Podman socket so the worker can interact with Podman.
+
+[Container]
+ContainerName=authentik-worker
+Image=docker.io/library/authelia/authelia:latest
+Pod=homecloud-auth
+Network=net-auth
+Volume=APPS_PATH/auth/authentik-worker:/config:z
+# Rootless podman socket for worker to interact with podman
+# The worker connects to the podman socket via systemd/user runtime
+# Socket is at $XDG_RUNTIME_DIR/podman/podman.sock (rootless)
+Volume=${XDG_RUNTIME_DIR:-$HOME/.local/share/podman}/podman/podman.sock:/run/podman/podman.sock:z
+# Environment for the worker to find the podman socket
+Environment=PODMAN_SOCKET=/run/podman/podman.sock
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on auth pod being available
+After=homecloud-auth.pod.container
+
+[Install]
+WantedBy=multi-user.target

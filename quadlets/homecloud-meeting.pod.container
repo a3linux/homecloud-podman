@@ -1,0 +1,9 @@
+# Meeting Pod - Jitsi
+# Subdomain: meeting
+
+[Pod]
+Name=homecloud-meeting
+Network=net-meeting
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+# =============================================================================
+# Cloud / Nextcloud stack (net-cloud)
+# Reference: https://github.com/nextcloud/all-in-one (Nextcloud AIO)
+# and https://github.com/linuxserver/reverse-proxy-confs
+# =============================================================================
+
+# Nextcloud - main web interface
+cloud.homecloud.tld {
+    reverse_proxy nextcloud:80 {
+        # Nextcloud expects the host header to be preserved
+        header_up Host {reverse_proxy_name}
+        header_up X-Forwarded-Proto {reverse_proxy_proto}
+        header_up X-Forwarded-Port {reverse_proxy_port}
+        header_up X-Forwarded-Host {reverse_proxy_host}
+    }
+}
+
+# Nextcloud cron (background jobs)
+# nextcloud-cron.homecloud.tld {
+#     reverse_proxy nextcloud-cron:80
+# }
+
+# Imaginary (image/video preview)
+# imaginary.homecloud.tld {
+#     reverse_proxy imaginary:9080
+# }
+
+# Whiteboard (collaborative whiteboard)
+# wb.homecloud.tld -> whiteboard container
+# wb.homecloud.tld {
+#     reverse_proxy whiteboard:8080
+# }
+
+# Talk (communication)
+# talk.homecloud.tld -> talk container
+# talk.homecloud.tld {
+#     reverse_proxy talk:8080
+# }
+
+# Talk-record (recording)
+# talk-record.homecloud.tld -> talk-record container
+# talk-record.homecloud.tld {
+#     reverse_proxy talk-record:8080
+# }

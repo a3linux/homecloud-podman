@@ -1,0 +1,7 @@
+# health.homecloud.tld -> whoami container (net-health)
+# serves /health endpoint for uptime monitoring
+health.homecloud.tld {
+    reverse_proxy whoami:8080 {
+        # whoami returns request details for diagnostic purposes
+    }
+}

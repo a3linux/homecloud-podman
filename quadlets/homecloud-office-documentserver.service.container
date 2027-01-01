@@ -1,0 +1,16 @@
+# Euro-Office DocumentServer container
+[Container]
+ContainerName=documentserver
+Image=docker.io/library/eurooffice/documentserver:latest
+Pod=homecloud-office
+Network=net-cloud
+Volume=APPS_PATH/office/documentserver:/usr/share/neo4j:z
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on office pod
+After=homecloud-office.pod.container
+
+[Install]
+WantedBy=multi-user.target

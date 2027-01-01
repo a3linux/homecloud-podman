@@ -1,0 +1,11 @@
+# Monitoring Pod - Prometheus, Grafana, Loki (always running)
+# Subdomains: prometheus, grafana, loki
+# Log collection: Grafana Alloy, cAdvisor, Node Exporter
+# Pod/container logs and application logs shipped to Grafana Loki
+
+[Pod]
+Name=homecloud-monitor
+Network=net-monitor
+
+[Install]
+WantedBy=multi-user.target

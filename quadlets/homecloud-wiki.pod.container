@@ -1,0 +1,9 @@
+# Wiki Pod - WikiJS (always running, wiki/documentation)
+# Subdomain: wiki
+
+[Pod]
+Name=homecloud-wiki
+Network=net-wiki
+
+[Install]
+WantedBy=multi-user.target

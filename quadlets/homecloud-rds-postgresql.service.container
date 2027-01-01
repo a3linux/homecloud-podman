@@ -1,0 +1,26 @@
+# PostgreSQL container - RDS
+# Per docs/DESIGN.md: service:rds, app:postgresql, subdomain: psql
+# Credentials via systemd-credential (POSTGRES_PASSWORD, POSTGRES_DB)
+
+[Container]
+ContainerName=postgresql
+Image=docker.io/library/postgres:latest
+Pod=homecloud-rds
+Network=net-database
+Volume=APPS_PATH/rds/postgresql/data:/var/lib/postgresql/data:z
+Volume=LOGS_PATH/rds/postgresql:/var/log/postgresql:z
+# Credentials via systemd-credential - passed to Podman as --credentials
+# Podman reads the value from the file and makes it available inside the container
+systemd-credential=POSTGRES_PASSWORD=$HOME/.config/systemd/credentials/rds/postgresql_password
+systemd-credential=POSTGRES_DB=$HOME/.config/systemd/credentials/rds/postgresql_db
+# Tell PostgreSQL to read password from credential file
+Environment=POSTGRES_PASSWORD_FILE=/run/container-credentials/postgresql_password
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on RDS pod
+After=homecloud-rds.pod.container
+
+[Install]
+WantedBy=multi-user.target

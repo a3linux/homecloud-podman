@@ -1,0 +1,10 @@
+# Media Pod - Navidrone, Jellyfin, Kavita, Photoprism (on-demand)
+# Subdomains: music, video, gallery, books
+# Start/stop controlled - on-demand
+
+[Pod]
+Name=homecloud-media
+Network=net-media
+
+[Install]
+WantedBy=multi-user.target

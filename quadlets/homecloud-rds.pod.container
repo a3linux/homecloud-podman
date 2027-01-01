@@ -1,0 +1,9 @@
+# RDS Pod - PostgreSQL, MariaDB, Adminer (always running)
+# Per docs/DESIGN.md: subdomains psql, mysql
+
+[Pod]
+Name=homecloud-rds
+Network=net-database
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+# Wiki - WikiJS (net-wiki)
+# wiki.homecloud.tld -> wikijs container
+wiki.homecloud.tld {
+    reverse_proxy wikijs:8080
+}

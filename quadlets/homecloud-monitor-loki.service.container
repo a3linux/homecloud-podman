@@ -1,0 +1,18 @@
+# Loki container - log collection
+[Container]
+ContainerName=loki
+Image=docker.io/library/grafana/loki:latest
+Pod=homecloud-monitor
+Network=net-monitor
+Volume=DATA_PATH/monitor/loki:/var/lib/loki:z
+Volume=LOGS_PATH/monitor/loki:/var/log/loki:z
+# Log retention: 4 weeks (per docs/DESIGN.md)
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on monitor pod
+After=homecloud-monitor.pod.container
+
+[Install]
+WantedBy=multi-user.target

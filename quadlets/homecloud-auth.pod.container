@@ -1,0 +1,10 @@
+# Auth Pod - Authentik + authentik-worker (always running)
+# Subdomain: auth
+# authentik-worker sets up podman socket per docs (rootless podman)
+
+[Pod]
+Name=homecloud-auth
+Network=net-auth
+
+[Install]
+WantedBy=multi-user.target

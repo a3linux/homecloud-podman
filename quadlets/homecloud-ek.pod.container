@@ -1,0 +1,10 @@
+# EK Pod - Elasticsearch + Kibana (always running)
+# Per docs/DESIGN.md: Elasticsearch subdomain es; application logs shipped to EK
+# Note: Admin pod also runs Kibana on net-admin (local only)
+
+[Pod]
+Name=homecloud-ek
+Network=net-es
+
+[Install]
+WantedBy=multi-user.target

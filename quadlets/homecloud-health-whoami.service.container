@@ -1,0 +1,16 @@
+# whoami container - health endpoint
+[Container]
+ContainerName=whoami
+Image=docker.io/library/traefik/whoami:latest
+Pod=homecloud-health
+Network=net-health
+# Serves /health endpoint at health.domain.com
+
+[Service]
+Restart=on-failure
+RestartSec=10
+# Depends on health pod
+After=homecloud-health.pod.container
+
+[Install]
+WantedBy=multi-user.target
