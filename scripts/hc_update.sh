@@ -7,6 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$PROJECT_ROOT/scripts/hc_config.sh"
+load_release_tags
 
 cmd="${1:-}"
 
@@ -32,11 +33,17 @@ case "$cmd" in
   add-service)
     pod="${2:-}"
     container="${3:-}"
-    image="${4:-}"
-    if [[ -z "$pod" || -z "$container" || -z "$image" ]]; then
-      echo "ERROR: pod, container, and image required"; usage; exit 1
+    if [[ -z "$pod" || -z "$container" ]]; then
+      echo "ERROR: pod and container required"; usage; exit 1
     fi
-    echo "=== Adding service $container to pod $pod ==="
+    # Resolve image from release tags by service name
+    image_var="HC_TAG_${container^^}"
+    image="${!image_var}"
+    if [[ -z "$image" ]]; then
+      echo "ERROR: no release tag for service '$container'. Add it to release-tags.txt."
+      exit 1
+    fi
+    echo "=== Adding service $container to pod $pod (image: $image) ==="
     # The container Quadlet should already exist in project quadlets/
     quadlet_file="$PROJECT_ROOT/quadlets/homecloud-${container}.service.container"
     if [[ ! -f "$quadlet_file" ]]; then
@@ -45,16 +52,20 @@ case "$cmd" in
       echo "Then run: hc_update.sh sync  to deploy it."
       exit 1
     fi
-    # Deploy the Quadlet to systemd dir
-    cp "$quadlet_file" "$SYSTEMD_CONFIG_DIR/"
+    # Deploy the Quadlet with pinned image
+    apply_image_pins "$quadlet_file" "$SYSTEMD_CONFIG_DIR/$(basename "$quadlet_file")"
     echo "Deployed $quadlet_file to $SYSTEMD_CONFIG_DIR/"
     echo "NOTE: add credentials for $container via: hc_cred.sh add $pod ${container%%.*}"
     echo "Then reload and start: systemctl --user daemon-reload && systemctl --user enable --now homecloud-${container}.service.container"
     ;;
   sync)
     echo "=== Syncing Quadlets to systemd dir ==="
-    cp "$PROJECT_ROOT/quadlets/"*.container "$SYSTEMD_CONFIG_DIR/" 2>/dev/null || true
-    cp "$PROJECT_ROOT/quadlets/"*.socket "$SYSTEMD_CONFIG_DIR/" 2>/dev/null || true
+    for q in "$PROJECT_ROOT/quadlets/"*.container; do
+      apply_image_pins "$q" "$SYSTEMD_CONFIG_DIR/$(basename "$q")"
+    done
+    for q in "$PROJECT_ROOT/quadlets/"*.socket; do
+      cp "$q" "$SYSTEMD_CONFIG_DIR/$(basename "$q")"
+    done
     systemctl --user daemon-reload
     echo "Synced. Reloaded systemd."
     ;;

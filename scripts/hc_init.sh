@@ -7,6 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$PROJECT_ROOT/scripts/hc_config.sh"
+load_release_tags
 
 echo "=== HomeCloud Initial Deployment ==="
 echo "User: $(id -un)  APPS_PATH=$APPS_PATH  LOGS_PATH=$LOGS_PATH  DATA_PATH=$DATA_PATH"
@@ -71,8 +72,12 @@ echo "Credentials dir: $HOME/.config/systemd/credentials"
 # 4. Deploy Quadlets to systemd config dir (idempotent copy)
 # ---------------------------------------------------------------------------
 echo "---[4] Deploying Quadlets---"
-cp "$PROJECT_ROOT/quadlets/"*.container "$SYSTEMD_CONFIG_DIR/" 2>/dev/null || true
-cp "$PROJECT_ROOT/quadlets/"*.socket "$SYSTEMD_CONFIG_DIR/" 2>/dev/null || true
+for q in "$PROJECT_ROOT/quadlets/"*.container; do
+  apply_image_pins "$q" "$SYSTEMD_CONFIG_DIR/$(basename "$q")"
+done
+for q in "$PROJECT_ROOT/quadlets/"*.socket; do
+  cp "$q" "$SYSTEMD_CONFIG_DIR/$(basename "$q")"
+done
 N_CONT=$(ls -1 "$SYSTEMD_CONFIG_DIR/"*.container 2>/dev/null | wc -l)
 N_SOCK=$(ls -1 "$SYSTEMD_CONFIG_DIR/"*.socket 2>/dev/null | wc -l)
 echo "Quadlets deployed: $N_CONT containers, $N_SOCK sockets"
@@ -82,14 +87,23 @@ echo "Quadlets deployed: $N_CONT containers, $N_SOCK sockets"
 # ---------------------------------------------------------------------------
 echo "---[5] Enabling always-running pods---"
 systemctl --user daemon-reload 2>/dev/null || true
-# Start pods first, then their containers
-for pod in lb health rds admin redis ek cloud office monitor auth vault wiki; do
+# Always-running pods: required services must start; optional ones skip gracefully.
+HC_REQUIRED_PODS=(lb rds redis ek)
+HC_OPTIONAL_PODS=(health admin cloud office monitor auth vault wiki)
+for pod in "${HC_REQUIRED_PODS[@]}" "${HC_OPTIONAL_PODS[@]}"; do
   unit="homecloud-${pod}.pod.container"
   if systemctl --user is-enabled "$unit" 2>/dev/null | grep -q enabled; then
     echo "  $pod already enabled"
-  else
-    echo "  Enabling $pod"
-    systemctl --user enable --now "$unit" 2>/dev/null || echo "    (skip) $pod"
+    continue
+  fi
+  echo "  Enabling $pod"
+  if ! systemctl --user enable --now "$unit"; then
+    if [[ " ${HC_REQUIRED_PODS[*]} " =~ " ${pod} " ]]; then
+      echo "ERROR: required service $pod failed to start. Aborting deployment."
+      exit 1
+    else
+      echo "    (skip) $pod - optional service failed to start"
+    fi
   fi
 done
 echo "Media (navidrone/jellyfin/kavita/photoprism) and meeting (jitsi) are on-demand - not auto-started."
@@ -102,7 +116,10 @@ if systemctl --user is-enabled homecloud-lb-caddy.socket 2>/dev/null | grep -q e
   echo "  Caddy socket already enabled"
 else
   echo "  Enabling Caddy socket (ports 80/443)"
-  systemctl --user enable --now homecloud-lb-caddy.socket 2>/dev/null || echo "    (skip) caddy socket"
+  if ! systemctl --user enable --now homecloud-lb-caddy.socket; then
+    echo "ERROR: Caddy socket (ports 80/443) failed to start. Aborting deployment."
+    exit 1
+  fi
 fi
 echo "Caddy socket activation: systemd listens on 80/443, passes fd to Caddy."
 
